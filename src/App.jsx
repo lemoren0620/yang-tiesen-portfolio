@@ -306,7 +306,7 @@ function ImageZoomButton({ entry, onClick }) {
 
   return (
     <button type="button" className="image-zoom" aria-label={`放大：${alt}`} aria-haspopup="dialog" onClick={onClick}>
-      <img src={media(thumbnail ?? file)} alt={alt} loading="lazy" decoding="async" />
+      <img src={media(thumbnail ?? file)} alt={alt} loading="lazy" decoding="async" draggable={false} />
       <span className="image-zoom-icon" aria-hidden="true"><ZoomIn size={15} /></span>
     </button>
   );
@@ -341,18 +341,17 @@ function ImageViewer({ preview, onClose, onStep }) {
             <form method="dialog"><button className="round-control" aria-label="关闭放大图片" autoFocus><X size={20} /></button></form>
           </header>
           <div className="image-viewer-stage">
-            <img key={entry[0]} src={media(entry[0])} alt={entry[1]} decoding="async" fetchPriority="high" />
+            <img key={entry[0]} src={media(entry[0])} alt={entry[1]} decoding="async" fetchPriority="high" draggable={false} />
           </div>
-          <footer className="image-viewer-bar">
-            {preview.entries.length > 1 && (
+          {preview.entries.length > 1 && (
+            <footer className="image-viewer-bar">
               <div className="image-viewer-pages">
                 <button type="button" className="round-control" aria-label="上一张" onClick={() => onStep(-1)}><ArrowLeft size={18} /></button>
                 <span className="mono">{preview.index + 1} / {preview.entries.length}</span>
                 <button type="button" className="round-control" aria-label="下一张" onClick={() => onStep(1)}><ArrowRight size={18} /></button>
               </div>
-            )}
-            <a href={media(entry[0])} target="_blank" rel="noopener">查看原图 <ArrowUpRight size={15} /></a>
-          </footer>
+            </footer>
+          )}
         </>
       )}
     </dialog>
@@ -397,7 +396,7 @@ function ProjectDialog({ project, onClose, onPreview }) {
                 <video
                   src={media(film.file)} poster={film.poster ? media(film.poster) : project.cover && media(project.cover[2] ?? project.cover[0])}
                   width={film.width} height={film.height}
-                  aria-label={film.label} controls playsInline preload="none"
+                  aria-label={film.label} controls controlsList="nodownload" playsInline preload="none"
                 />
                 <figcaption>{film.label}</figcaption>
               </figure>
@@ -453,7 +452,7 @@ function ProjectCard({ project, onOpen, onPreview, heading: Heading }) {
                 key={project.videos[activeFilm].file} ref={videoRef}
                 src={media(project.videos[activeFilm].file)} aria-label={project.videos[activeFilm].label}
                 poster={project.videos[activeFilm].poster && media(project.videos[activeFilm].poster)}
-                controls playsInline preload="none"
+                controls controlsList="nodownload" playsInline preload="none"
               />
             )}
           </div>
@@ -507,8 +506,14 @@ function Work() {
     });
   }
 
+  function preventMediaActions(event) {
+    if (event.target instanceof Element && event.target.closest('img, video, .image-zoom, .image-viewer-stage, .project-video, .dialog-film')) {
+      event.preventDefault();
+    }
+  }
+
   return (
-    <section className="work section-pad" id="work" aria-labelledby="work-title">
+    <section className="work section-pad" id="work" aria-labelledby="work-title" onContextMenu={preventMediaActions} onDragStart={preventMediaActions}>
       <div className="wrap">
         <SectionHeading id="work-title" label="SELECTED WORK" title="精选项目" />
         <ProjectGrid items={projects} onOpen={setActiveProject} onPreview={openPreview} />
