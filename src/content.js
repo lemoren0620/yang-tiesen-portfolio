@@ -69,7 +69,11 @@ export const projects = [
     description: '以「食材特工」为创意，让拟人化的原料带观众走进透明工厂。我负责产品调研和 8 镜纯 AIGC 分镜脚本，团队共同交付广告成片、创意策划案、宣传海报及界面视觉。',
     deliverables: ['8 镜 AIGC 分镜脚本', '第 17 届全国大学生广告艺术大赛投稿'],
     videos: [{ file: 'bread-final.mp4', poster: 'bread-final-poster.webp', label: '豪士透明工厂 · 最终版', width: 1920, height: 1080 }],
-    gallery: [['bread-poster.webp', '豪士面包广告系列宣传海报']],
+    gallery: [
+      ['bread-posters/01.png', '01 真材实料，看得见', 'bread-poster.webp'],
+      ['bread-posters/02.png', '02 真材实料，做好面包', 'bread-posters/previews/02.webp'],
+      ['bread-posters/03.png', '03 高蛋白质，高！高！高！', 'bread-posters/previews/03.webp'],
+    ],
   },
   {
     id: 'heritage',
