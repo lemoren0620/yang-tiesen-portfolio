@@ -301,12 +301,31 @@ function About() {
   );
 }
 
-function ImageZoomButton({ entry, onClick }) {
+function ProjectImage({ entry, fullSize = false }) {
   const [file, alt, thumbnail] = entry;
+  const src = media(fullSize ? file : thumbnail ?? file);
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <span
+      className="project-artwork" role="img" aria-label={alt}
+      style={loaded ? { backgroundImage: `url("${src}")` } : undefined}
+    >
+      <img
+        src={src} alt="" aria-hidden="true" draggable={false}
+        loading={fullSize ? 'eager' : 'lazy'} decoding="async"
+        fetchPriority={fullSize ? 'high' : undefined} onLoad={() => setLoaded(true)}
+      />
+    </span>
+  );
+}
+
+function ImageZoomButton({ entry, onClick }) {
+  const alt = entry[1];
 
   return (
     <button type="button" className="image-zoom" aria-label={`放大：${alt}`} aria-haspopup="dialog" onClick={onClick}>
-      <img src={media(thumbnail ?? file)} alt={alt} loading="lazy" decoding="async" draggable={false} />
+      <ProjectImage entry={entry} />
       <span className="image-zoom-icon" aria-hidden="true"><ZoomIn size={15} /></span>
     </button>
   );
@@ -341,7 +360,7 @@ function ImageViewer({ preview, onClose, onStep }) {
             <form method="dialog"><button className="round-control" aria-label="关闭放大图片" autoFocus><X size={20} /></button></form>
           </header>
           <div className="image-viewer-stage">
-            <img key={entry[0]} src={media(entry[0])} alt={entry[1]} decoding="async" fetchPriority="high" draggable={false} />
+            <ProjectImage key={entry[0]} entry={entry} fullSize />
           </div>
           {preview.entries.length > 1 && (
             <footer className="image-viewer-bar">
@@ -422,7 +441,10 @@ function ProjectCard({ project, onOpen, onPreview, heading: Heading }) {
   const caption = (
     <div className="project-caption">
       <div><p>{project.category}</p><Heading>{project.title}</Heading></div>
-      <span className="project-arrow"><ArrowUpRight size={22} strokeWidth={1.5} /></span>
+      <span className="project-view" aria-hidden="true">
+        <span className="project-view-label">点击查看</span>
+        <span className="project-arrow"><ArrowUpRight size={22} strokeWidth={1.5} /></span>
+      </span>
     </div>
   );
   const label = `查看项目详情：${project.title}`;
